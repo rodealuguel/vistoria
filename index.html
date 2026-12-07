@@ -6,11 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Vistoria cautelar - Rode Aluguel</title>
 <style>
-  :root { --ink:#14213d; --mut:#5b6478; --bg:#f4f5f7; --card:#fff; --line:#d9dde5; --go:#0b6e4f; --warn:#b3261e; --acc:#fca311; }
+  :root { --ink:#111; --mut:#595959; --bg:#f2f2f2; --card:#fff; --line:#d4d4d4; --go:#111; --warn:#b3261e; --acc:#111; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.4; }
-  header { background:var(--ink); color:#fff; padding:14px 18px; }
-  header b { font-size:18px; } header span { display:block; font-size:13px; opacity:.8; }
+  header { background:#fff; color:var(--ink); padding:10px 18px; display:flex; align-items:center; gap:14px; border-bottom:3px solid var(--ink); }
+  header img { height:52px; width:auto; display:block; }
+  header b { font-size:18px; display:block; } header span { display:block; font-size:13px; color:var(--mut); }
   main { max-width:560px; margin:0 auto; padding:16px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
   h2 { font-size:20px; margin:0 0 8px; }
@@ -35,12 +36,12 @@
 </style>
 </head>
 <body>
-<header><b>Vistoria cautelar</b><span>Rode Aluguel</span></header>
+<header><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKkAAABoBAMAAAB4T80NAAAAMFBMVEX////+/v79/f38/Pz7+/v6+vr5+fnq6urAwMCIiIhFRUUSEhIFBQUCAgIBAQEAAABPLv4xAAASoUlEQVR42p2ae3xU1bXHf+vMGASZOWufCdYKSc5MkFolYZKA3raKIaDXKz7RWG9FjDaC9uOnDx+tj7a39nWBa3u1YO/V6kfAt1XB2o8PEBJLP0oLM5mAqNHMzJkAgoTM3mcCFCFz9v1jJgFCBrzNH5OZc/Z8Z+211/6ttfc+JPBF/kQq7JqZMAM6TaaCtPRxWmvf6C9EHY1TLknR/vTOnTsPHBDjG0bljkcFndhW0sJofBzARWEW0EruXgVg0vR4GtrnjWjriajKVj47+jgWRFgIQCgNaKmyahFwkR1D0pL/BBXavXA17glHyqOF9oWrA+1ZmX4r4bs5nfpnqGZ/ReKeSGQm8okjL/uiwNsym1qMacGU+n9SLTXzxVFLzmjUcZAIH/G1OED1wBqZeqvdaKiMk4b64tSmP9zTcI3XgZCNvriCBEAMIRoArwNowMDK7Ce/wcSm7NtKfEEqNb6y6JzGGEL2wEops4uLl8t+QEIIqwlIKqMOa2Sqaxk1Sam+CJWo5r1fXFjb4YtuSqW6lgH+RrLTlpfucwBMmiPCYhYQQzUPrMymFsNoCGYdAEKapagU7Gk45b2lrTE0DLySvA/V9Umli8YIkAiuA7AgIsQ18NKqAWtketdDsCIRBHpSFSVtlade8vyS1pgvujp+rzGrt2N4O2oIe287+MpNlpgY9WS/PdAm09kXHQC+QEnqxI3XXXN1LDTh5Q0PzU9m9tAwXUDK57/36Ua3tx0LRNiymopRrLRSn3ccQ1VhZSo0BFbee84V8epPYreVnZ906zpo+LwXVWeevNIVQoTXODh3RpjC/kYAQMx77snhVM7Ui7DsW1f2i3POTzSsfu9ns5JSEfiYvpwx5tYbxmdY56KO1fT3BGi+CEMAFB74RsA/LECF2a2AUQsjzfltDS++98iMtQyMAKWzdu+a9zIAyKx+0Z3Y1PHZowCMqQ0/fHV6+iiqiLwNX2tYkJgYjZH3t/9996a4rUYMkfBzT82dyy4ASexw3ybafKEpSW95/3cZVx3hAZo6ZtWCSFiUR4Gka7vdMfVWAv45WbOdkR30kMMU7OeZj/3X+P/exJD15QhafR2yIJlA1ez/OHuPPmyrUb961KPWrEJnbSctpjWtq5eyaxkarpYpL02FOwRNkUOPLf7ed8YCmuofB2DMSToANAAWnjMWQ1SKrrm3/hqg25FAwd7khUB3x9fkngcB31SWEoCOcNXa9KjFdy955xMCTXninjDL7H1znEFOqE2jSCXQZc8snta4KSWl7E6UzxCrRbi8AUkVakZ+3TQpu5YNdWrTqEWRa164c+4n4Ojrj57RCGy0br0qUfA/QwZ1IcOI9Exr1dJbBl5JPeoAwso7ABaEhVXeiHyC6oFNUipZcJ5ga2L0xTeMdkmzVj3SmlTVSd/kx793doIhiS+4wv9bp+BXKcLLl96yJnYvLmrImH2d4eqwSP/tUZTd8bFV3givA6GpQF8HAFAoioEX3vzgE4DG/LI11pBvK4+ubf0sU1B1payQU7BVnrp78Z1/3PDQ/PwqUyvtMkBMVmXMwUl3ijBdg6LoAQDyr/Tddm13HGKf8UagYU0qLaxbEp+fl2dI4qp5p92uC0ron336A0/c6r88IYuTNl0Yb+GLbnSABWEhSFTbgJeWaZ3+aNm0JEtU8ewfbNn9xkMAFt+R+HNmFQCYsy+9NFigznl2/cbbvr1ODea/+qTCYByHbL0WwAIuXNBdy3BqRQoA/NbvzdofPjs9ZhmxP0R3zxsAAP9eGRirSQD+3DO9t83/ZDDdVXcroy51eB4ZHCF79WDoTLoAsYLq+8dt3vJhy7yXSdOcZ7ZUnp4HgNDed2rGS99o0GXXjb3p5pWjVCHGQu/ru6auPO/Dk4ewoyS2UihyViQSsc6UfR/uPPkAAJx/5ck1D9e27/ryAYz9GhF/pgAcmG12HThAQo/bvupfmzqKcwG+3nvrw9nUra3eyiOT5ghSMGNuZe/l4wtum7Z96/IVKRfAlNn7Xk37Rru5Je9NXjfU9vw5Tfsd44YzH6j56AjCCAJjbL3TiJ288wAA4JAzG/8JAOhdM9t1/Nq8bf+zkw8b9ea/b7wPX5EtXZkTFDUG1cpM1ilES9/Fma8apAHIU6HgN/ZVfbcmPdS08lsf/qw5Fbi9/OLzAqyOV3vmCOZys6i8Qce5pJAuTLMswX5z/keXrQwOdpFGHfr1jLdVaO63ct9rTx23/hpogR6qN5XeM3hjglLaULufTh+Wek//dK4Dzvd88+kak49bLAoBfcRwSioWnc4TDGPc8oojx2JsSwIQOr1j48V/cY5HdQlwDmNplS6WCxJQJI70HqcHK/OTcm7g0FHGakWslYAUFgdzFPbOvOOUMd7gFKQD6QljS1REnB5qdeXFb7YNGy2tLFYRMxSLbFQAxuTypwSGvvlvvz0lONTQX6qH2f7gUVWFMMJmMp5CFkDmTmJiw6kgMVgTV4m2I4r5klQutheChKfXAdgIzBfEAgKCZgJIUsXQr9rlXVeu4pGph2tQDQ1WgJUEADqMq7YBQCcVqKpn3vJBh6kJ7yp9YlsTZxeUv5mJBYgL6wIASIcBqgaA/nBV0fW+N1+4/hRRimoVOiElRfVrQUArQEulAbw1wk972yNFD2x/+fKXw7IENVn83+zB3HYKZCTwvPOFlnmPrfZYlrD1jBnFN4vKrtceALfx6UWCkf3o91ekQPXFPurFvm9vMrRRWc5D+pHcr3jktaGx76/FsJIf/3LRayklq7cvmRYFsObdhxWLyrnR4u3kT2p6NNVe2ji4UtpTcf4ASsVrnVF80+vPGKxC+aWtybgGXWi25xTYF7IBqAYc4u9PkGBfiAsG5jPjZaBEvBLJEAAoz7HmTJ7g6oa9rfF6AMhOmv9KLFNrKgDgrMq17t6+DspUduGbPVb7Udo7LPYLr1Ykv//+CzTx3fHCIFv5q19Vem+xgrMiga3/8qpUPOQ+W+l8Kerh9GSGvXNXSN9rlwnASykAW+6P0jYeHBDON83TCjCHUlBvHUb2gBSNBGQVpBWm6IBhTr400ZBN9kfzWcvaZq+wVCH4VMTst7ZW1He+eyOUmXULToumS/hV1wFeLgLEBGtlWGXVBNEz+Y/jggabX3Jmrq9loBqIs8UdkxJwmaFDIQDA+s4StkaCZADjHwPd7IMS3PTU6z3wzn7w8W/+vN/z6vwZMgG1WtGFHiM4xmWqAnr+Xpi0yitBBYek0HoBysZFbUIwFQGku+H+mYunhqMcgLkNgPrwZ7T4JsdG2IhsqXKhdn6/MEB2CWo2CEcA53iTU40aSI29yhfuy3e1tM91GexBgYCA/9rsT5osMEgRwPC1doQqHfQ5JW1lALrjUOBsk0zPsCcmoqj81Xmyc7INghfeAWhzz0b3uh6jWHmILPr64pHeYWJxFFUxYCTAkgphxgx3rFAwpSZAb2oBtHarNpMC2PMkARTwj2tmHW4rSc0JEFzpiTpfxlYB2slA7uO+Q1AAVIBqBUEGV9TI9HTADSB7GsD5PY8BQESrEtTwVmgo/W3dawNqLDpNG5B5xSACoCFcJlCnVmBoGIGrABJf+zoA77cHS1HJZQZ2P4bRP7Z1fxswBcDBaCdYAJwn9ik28wTBUIDGFCbAdy0AfD5vfEm/kqnhnfyomgSQ7r3yNQ1A2Z1QhmKtCQyogB4sw3VBBmIA0HuUA46iiu1TcghHAM+AptQAQTHDZdis2KkgBQXSYFnJAGnNvowNNADeZh3QpTRLkwZ0MhbrAbyzezqYGFAK4MJqEszItXkojB6ghsoe3m2XjIFOPwAKVQPAtq4VE24CdEApwLlCVZLGvmIFw9vBoDY4hY+AHr7/dqStNhFApgKQrNhwAyCVNgFgB9jIteU3M6CyDOpnwJWmYgAkhLDqVLSkrV4UDM+xAO17+9ezWeTCnlaAW8asoTUYwCE7LfZPz4EPXpAGIxsvzJ90aeoMAgyhGOrjN+e1VfgkVeKpIMhlEKTYV2sAiqEIgFT4gIGePQkpFA4mSlI1AORjEwF357M1dgBF6SdR49PobXxdF5Kze6ouaguAz19wAOLSOmALIBtY6/cifFowblwGsAdit+mvALwCxVTwXf5VAsaqBJkMuHXu4GCMPFrs69TQC5WL4AxHeY5nAJgOFfiBq1CpcgDrAJQRnNipvKolLmoBaEgph29LHa2EIK3DqkIFCbZ0tAmiqLkjMNGpz+unwmEA3D9x2oobWAW1T+wDwP2+WYBWqiTVAWu3O71HsOfevllBmsD7le9UPH+D1m7Q3XMJqSB+g7JHbFtmuoIgAF7+pYIyqePYipz0p6sUb2fP9bVJHwe/WvPc0hmUzXx2RVKAPb2QRKtDKtd12ZYdxAiethAAsCZeiroDAHr5yd8VJid1sE/jIpp9dcYGdQUdIhiZHwGxEDjbk0i3QHFuQWHF+dPxJZSQcsyAx3vB4EkPaLO/sx5IXohYCHL85s2NVtpiHQMEQ9d+/XyzIFkCgM6jhAe0j0wAqnbbOxG7z+q3+07vAcKIw6pSSK2oqBFuBLZl6hyncu9fEJtiKQthQSwpP7a0DqAWBMjxOYDrDFNyd5UWor4+LPv6N5znKhBgMJHMyrPWJ8GGC5BgCCboEjFAIGVIKHe6kiZcLyf8P5lVmD+q/6xzxxgwC9qkPXfKI+sUYGpZ3EDNbQSP7FfS4H5TQjs1Qujg7X8S8rq370oB0L7Jv2p5Ee9TMQtYA4/fXdtHTFScqdrVgVKRZY2C8ioVOdmKGIij8bR8jlsB4NDjvwwS5aDTpuspmU3de9VKhFzOSgitXSa3N5wqMVoD0x8E0JkWyQcB9BOQv+T2bBjQqftvfFJou6ur0PCt9muSrMwdxc8A8Lk8ygOH1wVaRRMAmtqa8u0ATqrMZ8xJY9rJTuOkG1+CMWWokLioos3q7o8aG484QanJjHxiolV5owt7bVZRvQC6HQKHvMp+iGxckB1cf5defC1SfT2VVp+D+jgQdhr32mvKbQl4zvHPYQz/EuCDV+W3ot71Qexbyju3PLMcG95/Z0kYfa9w+12886kdD+O90VEA2Pk/P8e7rw7fSTl2ze3LNQMPsB7XfJDgnnRG43Ki5oHVpy9tBeC1qTMal/MHzQPvntQMAA9nmvUHx+7PHEM9dFNSEbP2YgNAeEdFXOVbkt4K4z9ioYrE1S2Uj6uqsqTXPjfGriZQUrvHbvoYw480Loi4lgGyLZ/UMBA2VFbY9sCdFb7u9aLndgob8OpsOxES/fVsKdhVD5+YClTrquICyYMiVICFo72JibPXrLEpSHZQaXI0kPts0Usv5FpGQhzjAeON7+IdgUQto4/Be7Wp4APKTFr7kO/mHKArlVPLAODdAzR+A3qE087hPySM6VUuyjLvAgON0AQoxUobbHS1tFTXAQDZoiftY+wGfLbPGWm7b9hehlX3AUwFoV2GAsDQf6mF0Y7abXTw+Sj666BXXQBK+9kc/Sh92j6FRjqYPZrKXuAOpwJgQhAAKs4CemqZNDH/afTD0Lko0FMYHX0t8LDNuV59QqojQ7l10OSjqpxSkKwC1AlIgpbWfAxsKIP2KYYkk2KF4lCekKrEfpuUCk4AMZAhFiqgP2UcjJIGx+Atu9+pwKfAIdRSGPgzGOCsOEEM+HvOz+0ZxwTAVFrDhzTBhIpqraoa8nmE3AlehiEJ8iUFd/MV6DXlCSMrB57VpwIg6P56BLh/l7DYBQBj9xMtgDASXNgXMT96CFdvZaA+knWOTx1zS8aoUkzaBp4ArgSg+it7VAKu91652wtA5vbWbFEEKOBVH5B9+Zji7cgM4xHM6ES9p5vsYPAqYCGwC544/TuJqr0dqqfh2Rt7dtk6Hzl4nzMWV0KfuRADv2A+eSG8H5vHs9W3g92+tvIZ3mUw1N2Uv1tr/+Jx0D2anW9+qTq4iwn9L4ZUbSZMPT/SnZ0UrDp3Cj1b5fBxqLkdFbRr0ZirNIu0dhBULqi5rye4yn6tYkdzLKdFFmhOquyT9zsqBgLpVD6OQ8zHs9UzGrD+lmeqB+CLADj07Av7kYrw0ku97ivziYaB10I/3o9YQ35pS3kEANajGgDeH+7XI56gIPEPq9VLxXpHVzqfTEh9mkylnzmr/x/4ILbgw8Bzp7llW9fes398/z++HI/dWlv+6afJ+IfbdkyKf5qO925wSz9BIbJTI4q9dEiLrCDAw1p/+i6Wi65aNSP4+h1m17I5CaP7Hs4ubjUGcx0TgLWpo88sj84whLXZiRUq5YrquATINAZuXgjj2l6o3PUL4Z+5zrBbF4KuzXBMAiSnetnQHtcKHP9pDyHBil1odjVALAGLs4V6r1qnNQBYdgpKk9AKVFxPDk9c+v8Ah7No/EtnNQcAAAAASUVORK5CYII=" alt="Rode Aluguel" width="84" height="52"><div><b>Vistoria cautelar</b><span>Fotos do veículo</span></div></header>
 <main>
 
 <section id="s-intro" class="card">
   <h2>Antes de começar</h2>
-  <p>Deixe o carro limpo, em local claro, de dia. São 16 fotos tiradas agora, pela câmera, uma de cada vez. Leva uns 5 minutos.</p>
+  <p>Deixe o carro limpo, em local claro, de dia. São 17 fotos tiradas agora, pela câmera, uma de cada vez. A primeira é uma selfie sua com a CNH na mão. Leva uns 5 minutos.</p>
   <p class="mut">O app usa a câmera e a localização do celular. Cada foto sai com data, hora e local.</p>
   <label for="placa">Placa do veículo</label>
   <input id="placa" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="ABC1D23">
@@ -99,6 +100,7 @@
   var API = 'https://script.google.com/macros/s/AKfycbwqWL_6rZ2rDJknxV0qOUQjpboSMPyb8VIE5ppqBcat4jPqEp7zyDaguaSllgRCK6O7eg/exec';
   var KEY = 'rodeVistoria';
   var STEPS = [
+    ['00_selfie_documento', 'Selfie com documento', 'Dentro do carro, tire uma selfie segurando ao lado do rosto um documento com foto (CNH).', 'user'],
     ['01_painel_km', 'Painel ligado', 'Ligue o carro e fotografe o painel mostrando o km e as luzes.'],
     ['02_frente', 'Frente', 'De frente, com o carro inteiro e a placa aparecendo.'],
     ['03_diagonal_frente_motorista', 'Canto dianteiro do motorista', 'Na diagonal, pegando a frente e a lateral do motorista.'],
@@ -167,11 +169,19 @@
   });
 
   function openCam() {
-    if (S.fallback || S.stream) return Promise.resolve();
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { S.fallback = true; return Promise.resolve(); }
-    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
-      .then(function (st) { S.stream = st; var v = $('video'); v.srcObject = st; return v.play(); })
-      .catch(function () { S.fallback = true; });
+    var face = STEPS[S.i][3] || 'environment';
+    function fb() { S.fallback = true; $('file').setAttribute('capture', face); }
+    if (S.fallback) { fb(); return Promise.resolve(); }
+    if (S.stream && S.face === face) return Promise.resolve();
+    closeCam();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { fb(); return Promise.resolve(); }
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: face }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .then(function (st) {
+        S.stream = st; S.face = face;
+        var v = $('video'); v.srcObject = st; v.style.transform = face === 'user' ? 'scaleX(-1)' : '';
+        return v.play();
+      })
+      .catch(fb);
   }
   function closeCam() {
     if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
