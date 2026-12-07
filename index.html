@@ -32,6 +32,9 @@
   .opt input { margin-right:6px; }
   .fuel { flex-wrap:wrap; } .fuel label { flex:1 0 30%; padding:10px 6px; font-size:15px; }
   #itens .chk { margin:8px 0; }
+  .warn { border:2px solid var(--warn); color:var(--warn); border-radius:10px; padding:12px; margin:16px 0 4px; font-weight:700; }
+  #sig { width:100%; height:auto; display:block; border:2px dashed var(--ink); border-radius:10px; background:#fff; touch-action:none; }
+  #b-sigclear { margin-top:8px; padding:10px; }
   .chk { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
   .chk input { width:22px; height:22px; margin-top:2px; flex:none; }
   .ok { font-size:44px; text-align:center; margin:6px 0; }
@@ -85,7 +88,11 @@
   <div id="itens"></div>
   <label for="danos">Algum dano ou problema novo desde a última vistoria? (opcional)</label>
   <textarea id="danos" maxlength="1000"></textarea>
-  <label class="chk"><input id="declaro" type="checkbox"><span>Declaro que as fotos foram tiradas agora e mostram o estado real do veículo.</span></label>
+  <div class="warn">Atenção: avaria não informada nesta vistoria sujeita o motorista a multa de R$ 500,00, bloqueio do veículo e ao custo do reparo.</div>
+  <label class="chk"><input id="declaro" type="checkbox"><span>Declaro que as fotos foram tiradas agora, mostram o estado real do veículo e que informei todas as avarias. Estou ciente das penalidades acima.</span></label>
+  <label>Assinatura do motorista (assine com o dedo)</label>
+  <canvas id="sig" width="800" height="300"></canvas>
+  <button id="b-sigclear" class="sec" type="button">Limpar assinatura</button>
   <div id="q-end" class="mut"></div>
   <div id="e-end" class="err"></div>
   <button id="b-retry" class="sec hide">Tentar enviar as fotos de novo</button>
@@ -137,6 +144,34 @@
     var l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span');
     l.className = 'chk'; c.type = 'checkbox'; c.name = 'item'; c.value = it; s.textContent = it; l.appendChild(c); l.appendChild(s); $('itens').appendChild(l);
   });
+  var SIG = { signed: false, down: false, len: 0 };
+  (function () {
+    var c = $('sig'), x = c.getContext('2d');
+    function clear() { x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); SIG.signed = false; SIG.len = 0; }
+    function pos(ev) { var r = c.getBoundingClientRect(); return [(ev.clientX - r.left) * c.width / r.width, (ev.clientY - r.top) * c.height / r.height]; }
+    clear();
+    x.lineWidth = 4; x.lineCap = 'round'; x.lineJoin = 'round'; x.strokeStyle = '#111';
+    c.addEventListener('pointerdown', function (ev) {
+      ev.preventDefault(); SIG.down = true; var p = pos(ev); x.beginPath(); x.moveTo(p[0], p[1]);
+      try { c.setPointerCapture(ev.pointerId); } catch (e) {}
+    });
+    c.addEventListener('pointermove', function (ev) {
+      if (!SIG.down) return; ev.preventDefault(); var p = pos(ev); x.lineTo(p[0], p[1]); x.stroke();
+      SIG.len++; if (SIG.len > 12) SIG.signed = true;
+    });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { c.addEventListener(n, function () { SIG.down = false; }); });
+    $('b-sigclear').addEventListener('click', clear);
+  })();
+  function sigImage() {
+    var o = document.createElement('canvas'); o.width = 800; o.height = 400;
+    var x = o.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 800, 400); x.drawImage($('sig'), 0, 0);
+    var when = new Date(Date.now() + S.offset).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false });
+    x.fillStyle = '#111'; x.font = '600 20px system-ui, sans-serif'; x.textBaseline = 'top';
+    x.fillText('Assinatura do motorista  ' + S.placa + '  ' + when, 16, 312, 768);
+    x.font = '16px system-ui, sans-serif';
+    x.fillText('Ciente: avaria não informada sujeita a multa de R$ 500,00, bloqueio do veículo e custo do reparo.', 16, 344, 768);
+    return o.toDataURL('image/jpeg', 0.85);
+  }
   var S = { sid: null, offset: 0, placa: '', lat: 0, lng: 0, i: 0, stream: null, data: null,
     fallback: false, taken: {}, sent: {}, queue: [], working: false, fails: 0, stalled: false };
 
@@ -348,8 +383,11 @@
     if (!fuel) { e.textContent = 'Informe o nível de combustível.'; return; }
     var itens = Array.prototype.map.call(document.querySelectorAll('input[name=item]:checked'), function (c) { return c.value; });
     if (!$('declaro').checked) { e.textContent = 'Marque a declaração para enviar.'; return; }
+    if (!SIG.signed) { e.textContent = 'Assine no quadro antes de enviar.'; return; }
     var b = $('b-send'); b.disabled = true; e.textContent = 'Enviando...';
-    api('finishInspection', [S.sid, { luz: luz.value, combustivel: fuel.value, itens: itens, danos: $('danos').value, declaro: true }]).then(function (r) {
+    api('uploadPhoto', [S.sid, '19_assinatura', sigImage()]).then(function () {
+      return api('finishInspection', [S.sid, { luz: luz.value, combustivel: fuel.value, itens: itens, danos: $('danos').value, declaro: true }]);
+    }).then(function (r) {
       store(null);
       $('done-txt').textContent = 'Recebemos a vistoria do veículo ' + S.placa + ' em ' + r.quando + '.';
       show('s-done');
