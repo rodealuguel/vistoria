@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vistoria cautelar - Rode Aluguel</title>
+<style>
+  :root { --ink:#14213d; --mut:#5b6478; --bg:#f4f5f7; --card:#fff; --line:#d9dde5; --go:#0b6e4f; --warn:#b3261e; --acc:#fca311; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.4; }
+  header { background:var(--ink); color:#fff; padding:14px 18px; }
+  header b { font-size:18px; } header span { display:block; font-size:13px; opacity:.8; }
+  main { max-width:560px; margin:0 auto; padding:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:20px; margin:0 0 8px; }
+  p { margin:0 0 10px; } .mut { color:var(--mut); font-size:15px; }
+  label { display:block; font-weight:600; margin:12px 0 4px; }
+  input[type=text], input[type=number], textarea { width:100%; font:inherit; padding:12px; border:1px solid var(--line); border-radius:8px; background:#fff; color:var(--ink); }
+  textarea { min-height:90px; }
+  button { font:inherit; font-weight:700; border:0; border-radius:10px; padding:14px 16px; width:100%; background:var(--go); color:#fff; margin-top:12px; }
+  button.sec { background:#fff; color:var(--ink); border:2px solid var(--ink); }
+  button:disabled { opacity:.5; }
+  .err { color:var(--warn); font-weight:600; margin-top:10px; min-height:1.2em; }
+  .hide { display:none !important; }
+  .bar { height:8px; background:var(--line); border-radius:4px; overflow:hidden; margin:8px 0 12px; }
+  .bar i { display:block; height:100%; background:var(--acc); width:0; }
+  .view { position:relative; background:#000; border-radius:10px; overflow:hidden; }
+  video, #shot { display:block; width:100%; max-height:62vh; object-fit:contain; background:#000; }
+  .opt { display:flex; gap:10px; } .opt label { flex:1; margin:0; font-weight:600; border:2px solid var(--line); border-radius:10px; padding:12px; text-align:center; }
+  .opt input { margin-right:6px; }
+  .chk { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
+  .chk input { width:22px; height:22px; margin-top:2px; flex:none; }
+  .ok { font-size:44px; text-align:center; margin:6px 0; }
+</style>
+</head>
+<body>
+<header><b>Vistoria cautelar</b><span>Rode Aluguel</span></header>
+<main>
+
+<section id="s-intro" class="card">
+  <h2>Antes de começar</h2>
+  <p>Deixe o carro limpo, em local claro, de dia. São 16 fotos tiradas agora, pela câmera, uma de cada vez. Leva uns 5 minutos.</p>
+  <p class="mut">O app usa a câmera e a localização do celular. Cada foto sai com data, hora e local.</p>
+  <label for="placa">Placa do veículo</label>
+  <input id="placa" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="ABC1D23">
+  <label for="nome">Seu nome completo</label>
+  <input id="nome" type="text" maxlength="120" autocomplete="name">
+  <label for="km">Km atual do painel</label>
+  <input id="km" type="number" inputmode="numeric" min="0" placeholder="Só números">
+  <div id="e-intro" class="err"></div>
+  <button id="b-start">Começar vistoria</button>
+</section>
+
+<section id="s-cam" class="card hide">
+  <div class="mut" id="count"></div>
+  <div class="bar"><i id="prog"></i></div>
+  <h2 id="t-step"></h2>
+  <p id="d-step" class="mut"></p>
+  <div class="view">
+    <video id="video" playsinline muted autoplay></video>
+    <img id="shot" class="hide" alt="Foto tirada">
+  </div>
+  <input id="file" type="file" accept="image/*" capture="environment" class="hide">
+  <div id="q-cam" class="mut"></div>
+  <div id="e-cam" class="err"></div>
+  <button id="b-shoot">Tirar foto</button>
+  <button id="b-use" class="hide">Usar esta foto</button>
+  <button id="b-redo" class="sec hide">Tirar outra</button>
+</section>
+
+<section id="s-end" class="card hide">
+  <h2>Para terminar</h2>
+  <label>Tem luz de alerta acesa no painel?</label>
+  <div class="opt">
+    <label><input type="radio" name="luz" value="Sim">Sim</label>
+    <label><input type="radio" name="luz" value="Nao">Não</label>
+  </div>
+  <label for="danos">Algum dano ou problema novo desde a última vistoria? (opcional)</label>
+  <textarea id="danos" maxlength="1000"></textarea>
+  <label class="chk"><input id="declaro" type="checkbox"><span>Declaro que as fotos foram tiradas agora e mostram o estado real do veículo.</span></label>
+  <div id="q-end" class="mut"></div>
+  <div id="e-end" class="err"></div>
+  <button id="b-retry" class="sec hide">Tentar enviar as fotos de novo</button>
+  <button id="b-send">Enviar vistoria</button>
+</section>
+
+<section id="s-done" class="card hide">
+  <div class="ok">✓</div>
+  <h2>Vistoria enviada</h2>
+  <p id="done-txt"></p>
+  <p class="mut">Pode fechar esta página.</p>
+</section>
+
+</main>
+<canvas id="cv" class="hide"></canvas>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwqWL_6rZ2rDJknxV0qOUQjpboSMPyb8VIE5ppqBcat4jPqEp7zyDaguaSllgRCK6O7eg/exec';
+  var KEY = 'rodeVistoria';
+  var STEPS = [
+    ['01_painel_km', 'Painel ligado', 'Ligue o carro e fotografe o painel mostrando o km e as luzes.'],
+    ['02_frente', 'Frente', 'De frente, com o carro inteiro e a placa aparecendo.'],
+    ['03_diagonal_frente_motorista', 'Canto dianteiro do motorista', 'Na diagonal, pegando a frente e a lateral do motorista.'],
+    ['04_lateral_motorista', 'Lateral do motorista', 'De lado, com o carro inteiro.'],
+    ['05_diagonal_traseira_motorista', 'Canto traseiro do motorista', 'Na diagonal, pegando a traseira e a lateral do motorista.'],
+    ['06_traseira', 'Traseira', 'De trás, com o carro inteiro e a placa aparecendo.'],
+    ['07_diagonal_traseira_passageiro', 'Canto traseiro do passageiro', 'Na diagonal, pegando a traseira e a lateral do passageiro.'],
+    ['08_lateral_passageiro', 'Lateral do passageiro', 'De lado, com o carro inteiro.'],
+    ['09_diagonal_frente_passageiro', 'Canto dianteiro do passageiro', 'Na diagonal, pegando a frente e a lateral do passageiro.'],
+    ['10_pneu_dianteiro_motorista', 'Pneu dianteiro do motorista', 'De perto, mostrando a banda de rodagem e a roda.'],
+    ['11_pneu_dianteiro_passageiro', 'Pneu dianteiro do passageiro', 'De perto, mostrando a banda de rodagem e a roda.'],
+    ['12_pneu_traseiro_motorista', 'Pneu traseiro do motorista', 'De perto, mostrando a banda de rodagem e a roda.'],
+    ['13_pneu_traseiro_passageiro', 'Pneu traseiro do passageiro', 'De perto, mostrando a banda de rodagem e a roda.'],
+    ['14_bancos_frente', 'Bancos da frente', 'Com a porta aberta, mostrando os dois bancos e o console.'],
+    ['15_bancos_tras', 'Banco de trás', 'Com a porta aberta, mostrando o banco inteiro.'],
+    ['16_porta_malas_estepe', 'Porta-malas com estepe', 'Porta-malas aberto, com o estepe aparecendo.']
+  ];
+  var $ = function (id) { return document.getElementById(id); };
+  var S = { sid: null, offset: 0, placa: '', lat: 0, lng: 0, i: 0, stream: null, data: null,
+    fallback: false, taken: {}, sent: {}, queue: [], working: false, fails: 0, stalled: false };
+
+  function show(id) {
+    ['s-intro', 's-cam', 's-end', 's-done'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); });
+    window.scrollTo(0, 0);
+  }
+  function api(fn, args) {
+    return fetch(API, { method: 'POST', body: JSON.stringify({ fn: fn, args: args }) })
+      .then(function (r) { if (!r.ok) throw new Error('Falha de conexão.'); return r.json(); })
+      .then(function (j) { if (!j.ok) throw new Error(j.error || 'Erro no servidor.'); return j.result; });
+  }
+  function msg(e) {
+    var m = String((e && e.message) || e || 'Erro');
+    return /Failed to fetch|NetworkError|Load failed/i.test(m) ? 'Sem conexão. Confira a internet e tente de novo.' : m;
+  }
+  function store(v) { try { if (v) localStorage.setItem(KEY, JSON.stringify(v)); else localStorage.removeItem(KEY); } catch (e) {} }
+  function stored() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+
+  function getPos() {
+    return new Promise(function (ok, no) {
+      if (!navigator.geolocation) return no(new Error('Este celular não informou a localização.'));
+      navigator.geolocation.getCurrentPosition(ok, function () {
+        no(new Error('Libere a localização para este site e tente de novo.'));
+      }, { enableHighAccuracy: true, timeout: 25000, maximumAge: 0 });
+    });
+  }
+
+  $('b-start').addEventListener('click', function () {
+    var placa = $('placa').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var nome = $('nome').value.trim();
+    var km = parseInt($('km').value, 10);
+    var e = $('e-intro');
+    if (!/^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/.test(placa)) { e.textContent = 'Confira a placa (ex.: ABC1D23).'; return; }
+    if (nome.length < 5) { e.textContent = 'Informe seu nome completo.'; return; }
+    if (!(km >= 0)) { e.textContent = 'Informe o km do painel.'; return; }
+    var b = $('b-start'); b.disabled = true; e.textContent = 'Pegando a localização...';
+    getPos().then(function (p) {
+      S.lat = p.coords.latitude; S.lng = p.coords.longitude;
+      e.textContent = 'Abrindo a vistoria...';
+      return api('startInspection', [{ placa: placa, nome: nome, km: km, lat: S.lat, lng: S.lng, acc: p.coords.accuracy, ua: navigator.userAgent }]);
+    }).then(function (r) {
+      S.sid = r.sid; S.placa = r.placa; S.offset = r.serverNow - Date.now();
+      store({ sid: S.sid, t: Date.now() });
+      e.textContent = '';
+      next();
+    }).catch(function (err) { e.textContent = msg(err); b.disabled = false; });
+  });
+
+  function openCam() {
+    if (S.fallback || S.stream) return Promise.resolve();
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { S.fallback = true; return Promise.resolve(); }
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } })
+      .then(function (st) { S.stream = st; var v = $('video'); v.srcObject = st; return v.play(); })
+      .catch(function () { S.fallback = true; });
+  }
+  function closeCam() {
+    if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+  }
+
+  function countTaken() { var n = 0; STEPS.forEach(function (s) { if (S.taken[s[0]]) n++; }); return n; }
+  function countSent() { var n = 0; STEPS.forEach(function (s) { if (S.sent[s[0]]) n++; }); return n; }
+
+  function next() {
+    var idx = -1;
+    for (var k = 0; k < STEPS.length; k++) { if (!S.taken[STEPS[k][0]]) { idx = k; break; } }
+    if (idx < 0) { closeCam(); show('s-end'); status(); return; }
+    S.i = idx; show('s-cam'); step();
+  }
+
+  function step() {
+    var st = STEPS[S.i];
+    $('count').textContent = 'Foto ' + (countTaken() + 1) + ' de ' + STEPS.length;
+    $('prog').style.width = Math.round(countTaken() / STEPS.length * 100) + '%';
+    $('t-step').textContent = st[1];
+    $('d-step').textContent = st[2];
+    $('e-cam').textContent = '';
+    S.data = null;
+    $('shot').classList.add('hide');
+    $('b-use').classList.add('hide'); $('b-redo').classList.add('hide');
+    $('b-shoot').classList.remove('hide'); $('b-shoot').disabled = true;
+    openCam().then(function () {
+      $('video').classList.toggle('hide', S.fallback);
+      status();
+    });
+  }
+
+  function status() {
+    var pend = S.queue.length, t = '';
+    if (pend) t = S.stalled ? 'Fotos esperando envio: ' + pend + '. Confira a internet.' : 'Enviando fotos em segundo plano (' + pend + ' na fila)...';
+    else if (countSent()) t = countSent() + ' de ' + STEPS.length + ' fotos enviadas.';
+    $('q-cam').textContent = t; $('q-end').textContent = t;
+    var hold = S.fallback && pend > 0;
+    $('b-shoot').textContent = hold ? 'Enviando a foto anterior...' : (S.fallback ? 'Abrir câmera' : 'Tirar foto');
+    if (!$('b-shoot').classList.contains('hide')) $('b-shoot').disabled = hold;
+    $('b-send').disabled = pend > 0;
+    $('b-retry').classList.toggle('hide', !(S.stalled && pend > 0));
+  }
+
+  function pump() {
+    if (S.working || !S.queue.length) { status(); return; }
+    S.working = true; S.stalled = false; status();
+    var it = S.queue[0];
+    api('uploadPhoto', [S.sid, it.key, it.data]).then(function () {
+      S.queue.shift(); S.sent[it.key] = true; S.fails = 0; S.working = false; pump();
+    }).catch(function (err) {
+      S.working = false; S.fails++;
+      if (/expirada/i.test(msg(err))) { store(null); $('e-cam').textContent = msg(err); $('e-end').textContent = msg(err); S.stalled = true; status(); return; }
+      if (S.fails < 4) { setTimeout(pump, 2500 * S.fails); } else { S.stalled = true; }
+      status();
+    });
+  }
+  $('b-retry').addEventListener('click', function () { S.fails = 0; S.stalled = false; pump(); });
+
+  function stamp(src, w, h) {
+    var max = 1280, k = Math.min(1, max / Math.max(w, h));
+    var cw = Math.round(w * k), ch = Math.round(h * k);
+    var cv = $('cv'); cv.width = cw; cv.height = ch;
+    var c = cv.getContext('2d');
+    c.drawImage(src, 0, 0, cw, ch);
+    var now = new Date(Date.now() + S.offset);
+    var when = now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false });
+    var l1 = 'RODE ALUGUEL  ' + S.placa + '  ' + when;
+    var l2 = STEPS[S.i][1] + '  ' + Number(S.lat).toFixed(5) + ', ' + Number(S.lng).toFixed(5);
+    var fs = Math.max(15, Math.round(cw / 42)), pad = Math.round(fs * 0.6), bh = fs * 2 + pad * 3;
+    c.fillStyle = 'rgba(0,0,0,.62)'; c.fillRect(0, ch - bh, cw, bh);
+    c.fillStyle = '#fff'; c.font = '600 ' + fs + 'px system-ui, sans-serif'; c.textBaseline = 'top';
+    c.fillText(l1, pad, ch - bh + pad, cw - pad * 2);
+    c.fillText(l2, pad, ch - bh + pad * 2 + fs, cw - pad * 2);
+    return cv.toDataURL('image/jpeg', 0.75);
+  }
+  function preview(data) {
+    S.data = data;
+    $('shot').src = data; $('shot').classList.remove('hide'); $('video').classList.add('hide');
+    $('b-shoot').classList.add('hide'); $('b-use').classList.remove('hide'); $('b-redo').classList.remove('hide');
+  }
+
+  $('b-shoot').addEventListener('click', function () {
+    $('e-cam').textContent = '';
+    if (S.fallback) { $('file').value = ''; $('file').click(); return; }
+    var v = $('video');
+    if (!v.videoWidth) { $('e-cam').textContent = 'A câmera ainda está abrindo. Tente de novo.'; return; }
+    preview(stamp(v, v.videoWidth, v.videoHeight));
+  });
+  $('file').addEventListener('change', function () {
+    var f = this.files && this.files[0]; if (!f) return;
+    if (Math.abs(Date.now() - f.lastModified) > 180000) { $('e-cam').textContent = 'Use a câmera agora. Foto da galeria não é aceita.'; return; }
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () { preview(stamp(img, img.naturalWidth, img.naturalHeight)); URL.revokeObjectURL(url); };
+    img.onerror = function () { $('e-cam').textContent = 'Não consegui ler a foto. Tente de novo.'; };
+    img.src = url;
+  });
+  $('b-redo').addEventListener('click', function () { step(); });
+  $('b-use').addEventListener('click', function () {
+    if (!S.data) return;
+    var key = STEPS[S.i][0];
+    S.taken[key] = true; S.queue.push({ key: key, data: S.data }); S.data = null;
+    pump(); next();
+  });
+
+  $('b-send').addEventListener('click', function () {
+    var luz = document.querySelector('input[name=luz]:checked'), e = $('e-end');
+    if (S.queue.length) { e.textContent = 'Espere as fotos terminarem de enviar.'; return; }
+    if (!luz) { e.textContent = 'Responda sobre a luz de alerta.'; return; }
+    if (!$('declaro').checked) { e.textContent = 'Marque a declaração para enviar.'; return; }
+    var b = $('b-send'); b.disabled = true; e.textContent = 'Enviando...';
+    api('finishInspection', [S.sid, { luz: luz.value, danos: $('danos').value, declaro: true }]).then(function (r) {
+      store(null);
+      $('done-txt').textContent = 'Recebemos a vistoria do veículo ' + S.placa + ' em ' + r.quando + '.';
+      show('s-done');
+    }).catch(function (err) { e.textContent = msg(err); b.disabled = false; });
+  });
+
+  // Retoma a vistoria se a pagina recarregar no meio.
+  (function resume() {
+    var sv = stored();
+    if (!sv || !sv.sid || Date.now() - sv.t > 5 * 3600 * 1000) { store(null); return; }
+    var e = $('e-intro'), b = $('b-start');
+    b.disabled = true; e.textContent = 'Retomando a vistoria que estava em andamento...';
+    api('resumeInspection', [sv.sid]).then(function (r) {
+      S.sid = sv.sid; S.placa = r.placa; S.lat = r.lat; S.lng = r.lng; S.offset = r.serverNow - Date.now();
+      r.done.forEach(function (k) { S.taken[k] = true; S.sent[k] = true; });
+      e.textContent = ''; next();
+    }).catch(function () { store(null); e.textContent = ''; b.disabled = false; });
+  })();
+})();
+</script>
+</body>
+</html>
