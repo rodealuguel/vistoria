@@ -30,6 +30,8 @@
   video, #shot { display:block; width:100%; max-height:62vh; object-fit:contain; background:#000; }
   .opt { display:flex; gap:10px; } .opt label { flex:1; margin:0; font-weight:600; border:2px solid var(--line); border-radius:10px; padding:12px; text-align:center; }
   .opt input { margin-right:6px; }
+  .fuel { flex-wrap:wrap; } .fuel label { flex:1 0 30%; padding:10px 6px; font-size:15px; }
+  #itens .chk { margin:8px 0; }
   .chk { display:flex; gap:10px; align-items:flex-start; font-weight:400; }
   .chk input { width:22px; height:22px; margin-top:2px; flex:none; }
   .ok { font-size:44px; text-align:center; margin:6px 0; }
@@ -41,7 +43,7 @@
 
 <section id="s-intro" class="card">
   <h2>Antes de começar</h2>
-  <p>Deixe o carro limpo, em local claro, de dia. São 17 fotos tiradas agora, pela câmera, uma de cada vez. A primeira é uma selfie sua com a CNH na mão. Leva uns 5 minutos.</p>
+  <p>Deixe o carro limpo, em local claro, de dia. São 19 fotos tiradas agora, pela câmera, uma de cada vez. A primeira é uma selfie sua com a CNH na mão. Leva uns 5 minutos.</p>
   <p class="mut">O app usa a câmera e a localização do celular. Cada foto sai com data, hora e local.</p>
   <label for="placa">Placa do veículo</label>
   <input id="placa" type="text" maxlength="8" autocapitalize="characters" autocomplete="off" placeholder="ABC1D23">
@@ -77,6 +79,10 @@
     <label><input type="radio" name="luz" value="Sim">Sim</label>
     <label><input type="radio" name="luz" value="Nao">Não</label>
   </div>
+  <label>Nível de combustível</label>
+  <div class="opt fuel" id="fuel"></div>
+  <label>Itens do carro: marque os que estão presentes</label>
+  <div id="itens"></div>
   <label for="danos">Algum dano ou problema novo desde a última vistoria? (opcional)</label>
   <textarea id="danos" maxlength="1000"></textarea>
   <label class="chk"><input id="declaro" type="checkbox"><span>Declaro que as fotos foram tiradas agora e mostram o estado real do veículo.</span></label>
@@ -116,9 +122,21 @@
     ['13_pneu_traseiro_passageiro', 'Pneu traseiro do passageiro', 'De perto, mostrando a banda de rodagem e a roda.'],
     ['14_bancos_frente', 'Bancos da frente', 'Com a porta aberta, mostrando os dois bancos e o console.'],
     ['15_bancos_tras', 'Banco de trás', 'Com a porta aberta, mostrando o banco inteiro.'],
-    ['16_porta_malas_estepe', 'Porta-malas com estepe', 'Porta-malas aberto, com o estepe aparecendo.']
+    ['16_porta_malas_estepe', 'Porta-malas com estepe', 'Porta-malas aberto, com o estepe aparecendo.'],
+    ['17_etiqueta_oleo', 'Etiqueta do óleo', 'Fotografe de perto a etiqueta da última troca de óleo, com os números legíveis.'],
+    ['18_motor', 'Motor', 'Abra o capô e fotografe o motor inteiro.']
   ];
   var $ = function (id) { return document.getElementById(id); };
+  var FUEL = ['Vazio', '1/4 de tanque', 'Meio tanque', '3/4 de tanque', 'Cheio'];
+  var ITENS = ['Chave do veículo', 'Documento do veículo', 'Rádio ou multimídia', 'Tapetes', 'Antena', 'Calotas ou rodas de liga', 'Estepe', 'Macaco', 'Triângulo', 'Chave de roda'];
+  FUEL.forEach(function (f) {
+    var l = document.createElement('label'), r = document.createElement('input');
+    r.type = 'radio'; r.name = 'fuel'; r.value = f; l.appendChild(r); l.appendChild(document.createTextNode(f)); $('fuel').appendChild(l);
+  });
+  ITENS.forEach(function (it) {
+    var l = document.createElement('label'), c = document.createElement('input'), s = document.createElement('span');
+    l.className = 'chk'; c.type = 'checkbox'; c.name = 'item'; c.value = it; s.textContent = it; l.appendChild(c); l.appendChild(s); $('itens').appendChild(l);
+  });
   var S = { sid: null, offset: 0, placa: '', lat: 0, lng: 0, i: 0, stream: null, data: null,
     fallback: false, taken: {}, sent: {}, queue: [], working: false, fails: 0, stalled: false };
 
@@ -326,9 +344,12 @@
     var luz = document.querySelector('input[name=luz]:checked'), e = $('e-end');
     if (S.queue.length) { e.textContent = 'Espere as fotos terminarem de enviar.'; return; }
     if (!luz) { e.textContent = 'Responda sobre a luz de alerta.'; return; }
+    var fuel = document.querySelector('input[name=fuel]:checked');
+    if (!fuel) { e.textContent = 'Informe o nível de combustível.'; return; }
+    var itens = Array.prototype.map.call(document.querySelectorAll('input[name=item]:checked'), function (c) { return c.value; });
     if (!$('declaro').checked) { e.textContent = 'Marque a declaração para enviar.'; return; }
     var b = $('b-send'); b.disabled = true; e.textContent = 'Enviando...';
-    api('finishInspection', [S.sid, { luz: luz.value, danos: $('danos').value, declaro: true }]).then(function (r) {
+    api('finishInspection', [S.sid, { luz: luz.value, combustivel: fuel.value, itens: itens, danos: $('danos').value, declaro: true }]).then(function (r) {
       store(null);
       $('done-txt').textContent = 'Recebemos a vistoria do veículo ' + S.placa + ' em ' + r.quando + '.';
       show('s-done');
