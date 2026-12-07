@@ -43,6 +43,8 @@
   .chk input { width:22px; height:22px; margin-top:2px; flex:none; }
   .ok { font-size:44px; text-align:center; margin:6px 0; }
   .rev { border-top:1px solid var(--line); margin-top:16px; padding-top:14px; }
+  .rev.top { border-top:0; border-bottom:1px solid var(--line); margin:0 0 14px; padding:0 0 14px; }
+  .two { display:flex; gap:10px; } .two > * { flex:1; margin-top:0; }
   a.btn { display:block; text-align:center; text-decoration:none; font-weight:700; border-radius:10px; padding:14px 16px; background:#fff; color:var(--ink); border:2px solid var(--ink); }
 </style>
 </head>
@@ -51,6 +53,10 @@
 <main>
 
 <section id="s-intro" class="card">
+  <div class="rev top" id="rev-top">
+    <p><b>Como está sendo sua experiência com a Rode?</b> Sua avaliação no Google ajuda muito.</p>
+    <div class="two"><a class="btn" href="https://search.google.com/local/writereview?placeid=ChIJw0ErlfM7WpMRN5q5Vli7mwg" target="_blank" rel="noopener">Avaliar no Google</a><button id="b-revno" class="sec" type="button">Agora não</button></div>
+  </div>
   <h2>Antes de começar</h2>
   <p>Deixe o carro limpo, em local claro, de dia. São 19 fotos tiradas agora, pela câmera, uma de cada vez. A primeira é uma selfie sua com a CNH na mão. Leva uns 5 minutos.</p>
   <p class="mut">O app usa a câmera e a localização do celular. Cada foto sai com data, hora e local.</p>
@@ -379,6 +385,7 @@
     img.src = url;
   });
   $('b-redo').addEventListener('click', function () { step(); });
+  $('b-revno').addEventListener('click', function () { $('rev-top').classList.add('hide'); });
   $('b-use').addEventListener('click', function () {
     if (!S.data) return;
     var key = STEPS[S.i][0];
