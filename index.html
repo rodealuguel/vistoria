@@ -31,6 +31,7 @@
   .incam header { display:none; } .incam main { padding-top:8px; }
   #s-cam { padding:12px; } #s-cam h2 { font-size:18px; margin:0 0 2px; } #s-cam #d-step { margin:0 0 8px; font-size:14px; }
   #s-cam .bar { margin:4px 0 8px; } #s-cam .err { margin-top:6px; min-height:0; } #s-cam button { margin-top:8px; }
+  #b-rot { clear:both; }
   #b-use { width:60%; float:right; } #b-redo { width:37%; float:left; } #s-cam::after { content:''; display:block; clear:both; }
   .opt { display:flex; gap:10px; } .opt label { flex:1; margin:0; font-weight:600; border:2px solid var(--line); border-radius:10px; padding:12px; text-align:center; }
   .opt input { margin-right:6px; }
@@ -85,6 +86,7 @@
   <button id="b-shoot">Tirar foto</button>
   <button id="b-use" class="hide">Usar esta foto</button>
   <button id="b-redo" class="sec hide">Tirar outra</button>
+  <button id="b-rot" class="sec hide">Girar a foto</button>
 </section>
 
 <section id="s-end" class="card hide">
@@ -218,6 +220,7 @@
   }
 
   $('b-start').addEventListener('click', function () {
+    try { if (window.DeviceMotionEvent && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(function () {}); } catch (e0) {}
     var placa = $('placa').value.toUpperCase().replace(/[^A-Z0-9]/g, '');
     var nome = $('nome').value.trim();
     var km = parseInt($('km').value, 10);
@@ -276,7 +279,7 @@
     $('e-cam').textContent = '';
     S.data = null;
     $('shot').classList.add('hide');
-    $('b-use').classList.add('hide'); $('b-redo').classList.add('hide');
+    $('b-use').classList.add('hide'); $('b-redo').classList.add('hide'); $('b-rot').classList.add('hide');
     $('b-shoot').classList.remove('hide'); $('b-shoot').disabled = true;
     openCam().then(function () {
       $('video').classList.toggle('hide', S.fallback);
@@ -343,15 +346,27 @@
     try { p = quality(src, w, h); } catch (e) { p = ''; }
     if (S.rejKey !== key) { S.rejKey = key; S.rej = 0; }
     if (p && S.rej < 2) { S.rej++; $('e-cam').textContent = QMSG[p]; return; }
-    preview(stamp(src, w, h, p ? 'QUALIDADE BAIXA' : ''));
+    var k = Math.min(1, 1280 / Math.max(w, h)), raw = document.createElement('canvas');
+    raw.width = Math.round(w * k); raw.height = Math.round(h * k); raw.getContext('2d').drawImage(src, 0, 0, raw.width, raw.height);
+    S.raw = raw; S.flag = p ? 'QUALIDADE BAIXA' : ''; S.rot = src === $('video') ? autoRot() : 0;
+    preview(stamp(raw, raw.width, raw.height, S.flag));
+  }
+  var G = null;
+  window.addEventListener('devicemotion', function (e) { var a = e.accelerationIncludingGravity; if (a && a.x != null) G = { x: a.x, y: a.y }; });
+  function autoRot() {
+    if (!G || window.innerWidth > window.innerHeight) return 0;
+    var x = /iPhone|iPad|iPod/.test(navigator.userAgent) ? -G.x : G.x;
+    if (Math.abs(x) > 6.5 && Math.abs(G.y) < 5) return x > 0 ? 270 : 90;
+    return 0;
   }
 
   function stamp(src, w, h, flag) {
     var max = 1280, k = Math.min(1, max / Math.max(w, h));
-    var cw = Math.round(w * k), ch = Math.round(h * k);
+    var sw = Math.round(w * k), sh = Math.round(h * k), rot = S.rot || 0, side = rot % 180 !== 0;
+    var cw = side ? sh : sw, ch = side ? sw : sh;
     var cv = $('cv'); cv.width = cw; cv.height = ch;
     var c = cv.getContext('2d');
-    c.drawImage(src, 0, 0, cw, ch);
+    c.save(); c.translate(cw / 2, ch / 2); c.rotate(rot * Math.PI / 180); c.drawImage(src, -sw / 2, -sh / 2, sw, sh); c.restore();
     var now = new Date(Date.now() + S.offset);
     var when = now.toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', hour12: false });
     var l1 = 'RODE ALUGUEL  ' + S.placa + '  ' + when;
@@ -366,8 +381,12 @@
   function preview(data) {
     S.data = data;
     $('shot').src = data; $('shot').classList.remove('hide'); $('video').classList.add('hide');
-    $('b-shoot').classList.add('hide'); $('b-use').classList.remove('hide'); $('b-redo').classList.remove('hide');
+    $('b-shoot').classList.add('hide'); $('b-use').classList.remove('hide'); $('b-redo').classList.remove('hide'); $('b-rot').classList.remove('hide');
   }
+  $('b-rot').addEventListener('click', function () {
+    if (!S.raw) return;
+    S.rot = ((S.rot || 0) + 90) % 360; preview(stamp(S.raw, S.raw.width, S.raw.height, S.flag));
+  });
 
   $('b-shoot').addEventListener('click', function () {
     $('e-cam').textContent = '';
